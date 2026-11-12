@@ -1,0 +1,5 @@
+_base_: rigidpe_local_camera_dl3dv.yaml
+experiment:
+  name: sinusoidal_camera_dl3dv
+model:
+  variant: sinusoidal

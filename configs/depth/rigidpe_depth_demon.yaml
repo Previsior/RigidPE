@@ -1,0 +1,44 @@
+experiment:
+  name: rigidpe_depth_demon
+  output_root: train
+data:
+  root: data/demon
+  image_size:
+  - 448
+  - 576
+  num_workers: 4
+model:
+  method: rigidpe
+  pretrained: true
+  pretrained_path: weights/gmflow-scale1-things-e9887eda.pth
+  rigidpe:
+    representation: higher_order
+  attention_splits: 2
+  propagation_radius: -1
+  min_depth: 0.5
+  max_depth: 10.0
+  num_depth_candidates: 64
+loss:
+  depth_weight: 20.0
+  depth_grad_weight: 20.0
+  gamma: 0.9
+train:
+  seed: 326
+  batch_size_per_device: 20
+  num_steps: 100000
+  stop_after_steps: null
+  lr: 0.0004
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  log_every_steps: 100
+  save_every_steps: 2000
+  save_latest_every_steps: 1000
+eval:
+  every_steps: 2000
+  splits:
+  - rgbd
+  - sun3d
+  - scenes11
+  min_depth: 0.5
+  max_depth: 10.0
+  padding_factor: 16

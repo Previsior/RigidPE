@@ -1,0 +1,7 @@
+_base_: rigidpe_spatial_dl3dv.yaml
+experiment:
+  name: rayrope_spatial_dl3dv_12k
+model:
+  method: rayrope
+train:
+  total_steps: 12000

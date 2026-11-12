@@ -1,0 +1,5 @@
+_base_: rigidpe_depth_demon.yaml
+experiment:
+  name: rayrope_depth_demon
+model:
+  method: rayrope

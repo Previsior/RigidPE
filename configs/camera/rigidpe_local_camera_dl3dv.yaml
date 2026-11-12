@@ -1,0 +1,201 @@
+experiment:
+  name: rigidpe_local_camera_dl3dv
+  output_root: train
+  seed: 20260804
+  unique_suffix: false
+  allow_existing_without_resume: false
+model:
+  variant: rigidpe_local
+  strict_method: true
+  pretrained: false
+  pretrained_path: weights/dinov2_vitb14_reg4_pretrain.pth
+  input_size: 252
+  local_first: true
+  attention_backend: xformers
+  activation_checkpointing: true
+  camera_token_init_std: 1.0e-06
+  decoder:
+    hidden_dim: 768
+    focal_axes: 2
+    hidden_init_std: 0.02
+    output_init_std: 1.0e-06
+    rotation_eps: 1.0e-06
+    focal_log_residual_limit: 2.0794415416798357
+    canonical_focal_px: null
+  local_rigidpe:
+    representation: higher_order
+  sinusoidal:
+    temperature: 10000.0
+    mlp_init_std: 0.02
+    register_uses_temporal: true
+  rope2d_local:
+    rope_start: 0
+    frequency: 100.0
+    scaling_factor: 1.0
+    special_coordinate:
+    - 0
+    - 0
+    local_patch_offset:
+    - 1
+    - 1
+    global_patch_coordinate:
+    - 1
+    - 1
+  patch_size: 14
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  mlp_ratio: 4.0
+  num_register_tokens: 4
+data:
+  kind: dl3dv
+  root: data/dl3dv/DL3DV-10K-480P
+  image_directory: images_8
+  processed_root: null
+  raw_root: null
+  train_catalog: manifests/dl3dv/dl3dv_train_catalog.json
+  focal_stats: manifests/dl3dv/dl3dv_train_focal.json
+  split_manifest: manifests/dl3dv/dl3dv_split.json
+  test_manifest: manifests/dl3dv/dl3dv_test.json
+  proxy_manifest: manifests/dl3dv/dl3dv_test_proxy.json
+  validation_manifest: manifests/dl3dv/dl3dv_test_validation.json
+  image_size: 252
+  interpolation: lanczos
+  normalize_mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  normalize_std:
+  - 0.229
+  - 0.224
+  - 0.225
+  require_landscape: false
+  camera_convention: nerfstudio_opengl_c2w
+  intrinsics:
+    square_pixel_rel_tolerance: 0.01
+    principal_point_rel_tolerance: 0.01
+    reject_outliers: false
+  loader:
+    num_workers: 8
+    pin_memory: true
+    persistent_workers: true
+    prefetch_factor: 2
+    sample_retries: 8
+    drop_last: true
+  sampling:
+    shuffle_scenes: true
+    min_views: 2
+    max_views: 24
+    min_frame_distance: 25
+    initial_max_frame_distance: 32
+    final_max_frame_distance: 128
+    curriculum_steps: 5000
+    keep_endpoints: true
+    shuffle_views: true
+loss:
+  rotation:
+    weight: 1.0
+    huber_delta: 0.1
+  translation:
+    weight: 1.0
+    huber_delta: 0.1
+    normalize_prediction_rms: true
+    prediction_rms_eps: 0.01
+    scale_eps: 1.0e-08
+  focal:
+    weight: 0.1
+    huber_delta: 0.1
+train:
+  total_steps: 40000
+  batch_size_per_device: 64
+  gradient_accumulation_steps: 1
+  optimizer:
+    name: adamw
+    beta1: 0.9
+    beta2: 0.95
+    eps: 1.0e-08
+    weight_decay: 0.05
+    decay_all_parameters: false
+  learning_rate:
+    peak: 0.0002
+    final: 2.0e-05
+    warmup_steps: 2000
+    schedule: warmup_cosine
+  gradient_clip_norm: 1.0
+  amp_dtype: bfloat16
+  allow_tf32: true
+  log_every_steps: 20
+  detect_anomaly: false
+  stop_after_steps: null
+evaluation:
+  enabled: true
+  use_proxy: false
+  detailed_metrics: false
+  loader:
+    num_workers: 2
+    pin_memory: true
+    persistent_workers: false
+    prefetch_factor: 2
+  interval_steps: 2000
+  at_start: false
+  full_at_end: true
+  auc_thresholds_deg:
+  - 5.0
+  - 10.0
+  - 20.0
+  - 30.0
+  accuracy_thresholds_deg:
+  - 5.0
+  - 10.0
+  - 15.0
+  - 30.0
+  translation_vector_thresholds:
+  - 0.1
+  - 0.2
+  - 0.3
+  focal_accuracy_thresholds:
+  - 0.05
+  - 0.1
+  - 0.2
+  direction_eps: 1.0e-08
+  order_sensitivity:
+    enabled: false
+    num_permutations: 1
+    seed: 20260804
+checkpoint:
+  enabled: true
+  resume: auto
+  monitor: loss
+  mode: min
+  top_k: 1
+manifest:
+  seed: 20260804
+  test_fraction: 0.1
+  view_counts:
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  proxy_per_view_count: 20
+  short_scene_policy: clip_to_available
+prepare:
+  num_workers: 32

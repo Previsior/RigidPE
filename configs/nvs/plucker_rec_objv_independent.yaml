@@ -1,0 +1,7 @@
+_base_: rigidpe_rec_objv.yaml
+experiment:
+  name: plucker_rec_objv_independent
+model:
+  reconstruction_variant: plucker
+  decoder:
+    attention_pattern: independent

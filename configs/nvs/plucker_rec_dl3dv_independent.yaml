@@ -1,0 +1,9 @@
+_base_: rigidpe_rec_dl3dv.yaml
+experiment:
+  name: plucker_rec_dl3dv_independent
+model:
+  reconstruction_variant: plucker
+  decoder:
+    attention_pattern: independent
+train:
+  gradient_skip_norm: 5.0

@@ -1,0 +1,7 @@
+_base_: rigidpe_do_rec_objv.yaml
+experiment:
+  name: rayrope_do_rec_objv_20k
+model:
+  reconstruction_variant: rayrope
+train:
+  total_steps: 20000

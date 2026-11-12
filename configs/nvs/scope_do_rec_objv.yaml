@@ -1,0 +1,5 @@
+_base_: rigidpe_do_rec_objv.yaml
+experiment:
+  name: scope_do_rec_objv
+model:
+  reconstruction_variant: scope

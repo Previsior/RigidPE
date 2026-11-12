@@ -1,0 +1,5 @@
+_base_: rigidpe_do_rec_dl3dv.yaml
+experiment:
+  name: ucpe_do_rec_dl3dv
+model:
+  reconstruction_variant: ucpe

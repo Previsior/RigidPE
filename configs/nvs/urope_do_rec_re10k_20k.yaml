@@ -1,0 +1,7 @@
+_base_: rigidpe_do_rec_re10k.yaml
+experiment:
+  name: urope_do_rec_re10k_20k
+model:
+  reconstruction_variant: urope
+train:
+  total_steps: 20000

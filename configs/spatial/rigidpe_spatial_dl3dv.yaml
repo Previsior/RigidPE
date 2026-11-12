@@ -1,0 +1,93 @@
+experiment:
+  name: rigidpe_spatial_dl3dv
+  output_root: train
+  seed: 20261020
+model:
+  method: rigidpe
+  input_size: 252
+  patch_size: 14
+  embed_dim: 768
+  depth: 6
+  num_heads: 12
+  mlp_ratio: 4.0
+  attention_backend: xformers
+  qk_norm: true
+  qk_norm_eps: 1.0e-05
+  activation_checkpointing: true
+  urope_depths:
+  - 0.5
+  - 2.0
+  - 3.5
+  - 5.0
+  rigidpe:
+    representation: low_order_rope2d
+data:
+  root: data/dl3dv/DL3DV-10K-480P
+  image_directory: images_8
+  split_manifest: manifests/dl3dv/dl3dv_split.json
+  train_catalog: manifests/dl3dv/dl3dv_train_catalog.json
+  test_catalog: manifests/dl3dv/dl3dv_test.json
+  manifest: manifests/dl3dv/dl3dv_spatial.json
+  image_size: 252
+  normalize_mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  normalize_std:
+  - 0.229
+  - 0.224
+  - 0.225
+  translation_divisor: 3.2
+  intrinsics:
+    principal_point_rel_tolerance: 0.01
+    reject_outliers: false
+    constant_rtol: 1.0e-05
+  loader:
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 2
+    timeout_seconds: 300
+    sample_retries: 32
+  sampling:
+    scene_scale_filter:
+      enabled: true
+      min: 0.01
+      max: 20.0
+      same_scene_retries: 8
+    seed: 20261020
+    min_views: 5
+    max_views: 17
+    pool_size: 18
+    min_window_span: 64
+    max_window_span: 128
+    min_frame_gap: 3
+  validation_scenes: 256
+  validation_groups_per_scene: 4
+  test_groups_per_scene: 10
+train:
+  total_steps: 20000
+  batch_size_per_device: 32
+  stop_after_steps: null
+  amp_dtype: bfloat16
+  allow_tf32: true
+  gradient_clip_norm: 1.0
+  optimizer:
+    beta1: 0.9
+    beta2: 0.95
+    eps: 1.0e-08
+    weight_decay: 0.05
+  learning_rate:
+    peak: 0.0002
+    final: 2.0e-05
+    warmup_steps: 1000
+  log_every_steps: 20
+  save_every_steps: 1000
+evaluation:
+  views:
+  - 5
+  - 9
+  - 17
+  interval_steps: 2000
+  batch_size_per_device: 64
+  num_workers: 2
+  test_at_end: true

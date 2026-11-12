@@ -1,0 +1,214 @@
+experiment:
+  name: rigidpe_do_rec_re10k
+  output_root: train
+  seed: 20260813
+  unique_suffix: false
+  allow_existing_without_resume: false
+model:
+  use_gt_camera: false
+  reconstruction_architecture: decoder_only
+  reconstruction_variant: rigidpe
+  rigidpe:
+    source_d_cam: true
+    vo_pe: true
+    representation: higher_order
+  normalization:
+    mean:
+    - 0.485
+    - 0.456
+    - 0.406
+    std:
+    - 0.229
+    - 0.224
+    - 0.225
+  plucker_baseline:
+    patch_init_std: 0.02
+  camera_estimator:
+    variant: none
+    input_size: 252
+    patch_size: 14
+    embed_dim: 768
+    depth: 12
+    num_heads: 12
+    mlp_ratio: 4.0
+    num_register_tokens: 4
+    pretrained: true
+    pretrained_path: weights/dinov2_vitb14_reg4_pretrain.pth
+    local_first: true
+    attention_backend: xformers
+    qk_norm: true
+    qk_norm_eps: 1.0e-05
+    activation_checkpointing: false
+    camera_token_init_std: 1.0e-06
+    decoder:
+      hidden_dim: 768
+      focal_axes: 2
+      hidden_init_std: 0.02
+      output_init_std: 1.0e-06
+      rotation_eps: 1.0e-06
+      focal_log_residual_limit: 2.0794415416798357
+      canonical_focal_px: null
+  encoder: null
+  decoder:
+    urope_depths:
+    - 0.5
+    - 2.0
+    - 3.5
+    - 5.0
+    input_size: 252
+    patch_size: 14
+    embed_dim: 768
+    depth: 24
+    num_register_tokens: 4
+    pretrained: true
+    pretrained_path: weights/dinov2_vitb14_reg4_pretrain.pth
+    num_heads: 12
+    mlp_ratio: 4.0
+    attention_backend: xformers
+    qk_norm: true
+    qk_norm_eps: 1.0e-05
+    activation_checkpointing: true
+    head_init_std: 0.02
+    rigidpe:
+      pixel_center_offset: 0.5
+data:
+  kind: re10k
+  root: data/re10k/original
+  processed_root: data/re10k/original
+  train_catalog: manifests/re10k/re10k_train_catalog.json
+  focal_stats: manifests/re10k/re10k_rec_train_focal.json
+  image_size: 252
+  interpolation: lanczos
+  normalize_mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  normalize_std:
+  - 0.229
+  - 0.224
+  - 0.225
+  camera_convention: opencv_w2c
+  rayzer_benchmark:
+    root: data/re10k/original/test
+    even_index: manifests/re10k/re10k_rec_test_even.json
+    random_index: manifests/re10k/re10k_rec_test_random.json
+    expected_num_scenes: null
+    num_source_views: 8
+    num_target_views: 4
+  require_landscape: false
+  intrinsics:
+    square_pixel_rel_tolerance: 0.01
+    principal_point_rel_tolerance: 0.01
+    reject_outliers: false
+  loader:
+    num_workers: 8
+    pin_memory: true
+    persistent_workers: true
+    prefetch_factor: 2
+    sample_retries: 8
+    drop_last: true
+  sampling:
+    shuffle_scenes: true
+    initial_min_frame_distance: 32
+    initial_max_frame_distance: 64
+    final_min_frame_distance: 64
+    final_max_frame_distance: 128
+    curriculum_steps: 10000
+    rayzer:
+      num_source_views: 8
+      num_target_views: 4
+      num_union_views: 12
+      shuffle_views: false
+loss:
+  camera_weight: 0.1
+  camera:
+    rotation:
+      weight: 1.0
+      huber_delta: 0.1
+    translation:
+      weight: 1.0
+      huber_delta: 0.1
+      normalize_prediction_rms: true
+      prediction_rms_eps: 0.01
+      scale_eps: 1.0e-08
+    focal:
+      weight: 0.1
+      huber_delta: 0.1
+  reconstruction:
+    l2_weight: 1.0
+    perceptual_weight: 0.2
+  perceptual:
+    implementation: lvsm_matconvnet_vgg19
+    weights_path: weights/imagenet-vgg-verydeep-19.mat
+    chunk_size: 8
+    activation_checkpointing: true
+train:
+  reconstruction_views: target
+  total_steps: 30000
+  stop_after_steps: null
+  batch_size_per_device: 32
+  gradient_accumulation_steps: 1
+  optimizer:
+    name: adamw
+    beta1: 0.9
+    beta2: 0.95
+    eps: 1.0e-08
+    weight_decay: 0.05
+  learning_rate:
+    encoder_pretrained_peak: 0.0002
+    encoder_pretrained_final: 2.0e-05
+    new_peak: 0.0002
+    new_final: 2.0e-05
+    warmup_steps: 1000
+    schedule: warmup_cosine
+  gradient_clip_norm: 1.0
+  gradient_skip_norm: 5.0
+  gradient_skip_warmup_steps: 500
+  amp_dtype: bfloat16
+  allow_tf32: true
+  log_every_steps: 20
+  detect_anomaly: false
+evaluation:
+  enabled: true
+  detailed_metrics: false
+  proxy_interval_steps: 2000
+  at_start: false
+  loader:
+    num_workers: 2
+    pin_memory: true
+    persistent_workers: false
+    prefetch_factor: 2
+  metrics:
+    psnr: true
+    ssim: true
+    lpips: true
+    lpips_network: vgg
+    lpips_chunk_size: 8
+    torch_cache: weights/torch
+  save_images: true
+  max_saved_samples: 16
+  direction_eps: 1.0e-08
+  auc_thresholds_deg:
+  - 5.0
+  - 10.0
+  - 20.0
+  - 30.0
+  accuracy_thresholds_deg:
+  - 5.0
+  - 10.0
+  - 15.0
+  - 30.0
+  translation_vector_thresholds:
+  - 0.1
+  - 0.2
+  - 0.3
+  focal_accuracy_thresholds:
+  - 0.05
+  - 0.1
+  - 0.2
+checkpoint:
+  enabled: true
+  resume: auto
+  monitor: reconstruction_loss_all
+  mode: min
+  top_k: 1

@@ -1,0 +1,1 @@
+{"format_version":1,"dataset":"DL3DV-10K-480P","split":"train_excluding_rayzer_dl3dv_140","image_size":252,"definition":"per-axis arithmetic mean after source-resolution scaling, center square crop, and resize","lens_distortion":"ignored; dual-focal pinhole approximation","num_scenes":9998,"num_frames":3416822,"mean_processed_focal_xy_px":[212.03505705109595,212.07028654916746]}

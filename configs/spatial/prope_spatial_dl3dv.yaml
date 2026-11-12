@@ -1,0 +1,5 @@
+_base_: rigidpe_spatial_dl3dv.yaml
+experiment:
+  name: prope_spatial_dl3dv
+model:
+  method: prope

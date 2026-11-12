@@ -1,0 +1,6 @@
+_base_: ../nvs/rigidpe_do_rec_dl3dv.yaml
+experiment:
+  name: rigidpe_do_rec_dl3dv_homogeneous
+model:
+  rigidpe:
+    representation: homogeneous

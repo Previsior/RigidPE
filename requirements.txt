@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+xformers==0.0.35
+numpy==1.26.4
+omegaconf==2.3.0
+pillow==12.3.0
+scipy==1.15.3
+e3nn==0.5.8
+lpips==0.1.4
+scikit-image==0.25.2
+tensorboard==2.20.0
+opencv-python-headless==4.11.0.86
+huggingface-hub==0.27.1
+tqdm==4.70.0
+h5py==3.16.0
+lz4==4.4.5

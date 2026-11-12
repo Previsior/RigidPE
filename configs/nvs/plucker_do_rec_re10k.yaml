@@ -1,0 +1,5 @@
+_base_: rigidpe_do_rec_re10k.yaml
+experiment:
+  name: plucker_do_rec_re10k
+model:
+  reconstruction_variant: plucker

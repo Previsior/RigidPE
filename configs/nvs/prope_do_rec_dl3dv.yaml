@@ -1,0 +1,5 @@
+_base_: rigidpe_do_rec_dl3dv.yaml
+experiment:
+  name: prope_do_rec_dl3dv
+model:
+  reconstruction_variant: prope
