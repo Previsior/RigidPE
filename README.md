@@ -90,8 +90,10 @@ Download the frozen object selection, then render it with Blender 3.2.2:
 ```bash
 python -m rigidpe.data.prepare_objaverse download --workers 8
 python -m rigidpe.data.prepare_objaverse render \
-  --blender /path/to/blender --gpus 0,1,2,3,4,5,6,7
+  --blender /path/to/blender --device cpu --workers 32 --threads 4
 ```
+
+This runs 32 Blender processes with four CPU threads each (128 threads total). Adjust `--workers` and `--threads` to the CPU resources allocated to the job.
 
 The renderer uses the frozen per-object camera parameters and random seeds: 70 views, 252 × 252 RGB images, a white background, and Cycles with 32 samples. Rendered data goes to `data/objaverse/renders/<uid>/`. The dataset contains 48,347 objects; the supplied manifests determine the train/test split. These experiments use ground-truth cameras, with translations divided by eight.
 
@@ -151,6 +153,8 @@ bash scripts/train.sh configs/nvs/rigidpe_do_rec_dl3dv.yaml \
 NVS uses 252 × 252 images, eight source views, and four target views. Attention heads have 64 channels. Decoder-only NVS uses 24 layers; encoder-decoder NVS uses 12 encoder and 12 decoder layers with 1,500 scene latents. Camera estimation alternates local and global attention. Exact optimizer, initialization, sampling-window, and schedule settings are in each configuration.
 
 RigidPE uses dense representation matrices. The main decoder-only models use `higher_order`; encoder-decoder models use `low_order`. Spatial cognition uses `low_order_rope2d`, combining 32 SE(3) channels with 32 image-coordinate rotary channels. RE10K enables `model.rigidpe.source_d_cam` by default; DL3DV and Objaverse main recipes omit it. `model.rigidpe.vo_pe=false` disables value/output positional transformations for the corresponding ablation.
+
+To view training curves and metrics, use `tensorboard --logdir train --port 6006`.
 
 ### Experiment configurations
 
