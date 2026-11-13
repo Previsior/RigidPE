@@ -112,7 +112,7 @@ data:
       shuffle_views: false
       strict_temporal_order: true
 loss:
-  camera_loss_disable_step: 4000
+  camera_loss_disable_step: 4000 # We found that rayzer can achieve better results in this way
   camera_weight: 0.1
   camera:
     rotation:
