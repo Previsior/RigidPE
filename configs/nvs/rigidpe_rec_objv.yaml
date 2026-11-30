@@ -10,7 +10,7 @@ model:
   rigidpe:
     source_d_cam: false
     vo_pe: true
-    representation: low_order
+    representation: higher_order
   normalization:
     mean:
     - 0.485
