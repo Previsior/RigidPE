@@ -1,5 +1,8 @@
 # RigidPE
 
+- 📖 [Arxiv](https://arxiv.org/abs/2612.23668)
+- 📓 [Blog](https://about-the-tao.vercel.app/AI/AIGC/RigidPE)
+
 RigidPE assigns an SE(3) pose to each image patch and uses matrix representations of these poses to encode geometry in attention. This repository contains the models, data preparation, and experiment configurations for novel-view synthesis, camera estimation, stereo depth estimation, and spatial cognition.
 
 ## Environment
